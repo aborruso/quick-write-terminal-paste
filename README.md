@@ -54,10 +54,6 @@ PowerShell does this by calling a few functions of the Windows API (`GetAsyncKey
 - Security software may flag a script that checks keys and pastes text, especially on managed computers.
 - If quick write starts typing into terminals on its own, you no longer need this script.
 
-## AutoHotkey version
-
-[`quick-write-terminal-paste.ahk`](quick-write-terminal-paste.ahk) does the same thing with [AutoHotkey v2](https://www.autohotkey.com/), if you already use it. Run only one of the two, or the text is pasted twice.
-
 This is an unofficial project, not affiliated with Anthropic.
 
 ## License
