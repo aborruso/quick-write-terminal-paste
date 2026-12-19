@@ -35,11 +35,13 @@ To stop it, right-click the tray icon and choose Exit.
 
 ## How it works
 
-Every 50 ms the script checks whether Right Ctrl is held down in a terminal. After the release, it waits for new text on the clipboard and sends Ctrl+V only if:
+Every 50 ms the script checks whether Right Ctrl is held down in a terminal. Then it waits for new text on the clipboard and sends Ctrl+V only if:
 
-- the text arrives within 10 seconds
+- the text arrives within two and a half minutes (quick write stops listening after two)
 - the same window is still active
 - no other key has been pressed in the meantime
+
+While quick write listens, it hides the key from Windows, so the script cannot tell when you release it. This is why it waits that long.
 
 It never presses Enter, so you can read the text before running it. It does not store or send anything. The dictated text stays on the clipboard.
 
@@ -50,6 +52,7 @@ PowerShell does this by calling a few functions of the Windows API (`GetAsyncKey
 - It covers plain dictation only, not the "Write for me" requests (Right Ctrl + Right Shift, or Right Alt).
 - It recognizes Windows Terminal and the classic console window. For other terminals, add their window class to `$TerminalClasses`.
 - It does not work in terminals running as administrator, unless the script runs as administrator too.
+- If you copy something with the mouse in the same terminal window while the script is waiting for the dictation, that text is pasted instead.
 - If you changed the dictation key in Claude Desktop, change the `RightCtrl` key code in the script.
 - Security software may flag a script that checks keys and pastes text, especially on managed computers.
 - If quick write starts typing into terminals on its own, you no longer need this script.

@@ -6,7 +6,10 @@
 # To stop it, right-click its icon in the system tray and choose Exit.
 
 $TerminalClasses = 'CASCADIA_HOSTING_WINDOW_CLASS', 'ConsoleWindowClass'   # Windows Terminal, classic console
-$MaxWait = 10000   # ms: how long to wait for the text after the key is released
+# While it listens, quick write hides the key from Windows: after about half a second Right Ctrl
+# looks released, even if it is still held. So the wait must cover the whole dictation.
+$MaxWait = 150000   # ms: quick write stops after two minutes, plus the time to clean up the text
+$MinHold = 250      # ms: a shorter press is not a dictation
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Namespace QuickWrite -Name Native -MemberDefinition @'
@@ -63,7 +66,7 @@ $isFirst = $false
 $mutex = New-Object System.Threading.Mutex($true, 'QuickWriteTerminalPaste', [ref]$isFirst)
 if (-not $isFirst) { exit }
 
-$state = @{ Waiting = $false; Held = $false; Cancelled = $false; Window = [IntPtr]::Zero; Clipboard = 0; LastPress = 0 }
+$state = @{ Waiting = $false; Held = $false; Cancelled = $false; Window = [IntPtr]::Zero; Clipboard = 0; FirstPress = 0; LastPress = 0 }
 $clock = [System.Diagnostics.Stopwatch]::StartNew()
 
 function Watch-Dictation {
@@ -76,6 +79,7 @@ function Watch-Dictation {
             $state.Held = $true
             $state.Cancelled = [QuickWrite.Native]::ClassOf($window) -notin $TerminalClasses
             $state.Window = $window
+            $state.FirstPress = $clock.ElapsedMilliseconds
             [QuickWrite.Native]::RememberKeys()
         }
         # Another key, as in Ctrl+C, or another window: not a dictation
@@ -83,6 +87,7 @@ function Watch-Dictation {
         $state.Waiting = -not $state.Cancelled
         $state.Clipboard = [QuickWrite.Native]::GetClipboardSequenceNumber()
         $state.LastPress = $clock.ElapsedMilliseconds
+        if ($state.LastPress - $state.FirstPress -lt $MinHold) { $state.Waiting = $false }
         return
     }
 
