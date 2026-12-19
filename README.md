@@ -1,6 +1,6 @@
 # Quick Write Terminal Paste
 
-A small AutoHotkey script for Windows that makes [Claude quick write](https://support.claude.com/en/articles/18981055-use-quick-write-in-claude-desktop) dictation usable in the terminal: hold Right Ctrl, speak, release, and the text is pasted at the prompt.
+A small PowerShell script for Windows that makes [Claude quick write](https://support.claude.com/en/articles/18981055-use-quick-write-in-claude-desktop) dictation usable in the terminal: hold Right Ctrl, speak, release, and the text is pasted at the prompt.
 
 ## Why
 
@@ -12,28 +12,30 @@ So the text is already there, and only the last keystroke is missing. This scrip
 
 ## Requirements
 
-- Windows
-- [AutoHotkey v2](https://www.autohotkey.com/)
+- Windows with Windows PowerShell 5.1, which is already included: there is nothing to install
 - Claude Desktop 19.28495.0 or later, on a plan that includes quick write (Free, Pro, Max or Ultra at the time of writing)
 - Quick write turned on: `Settings > Desktop app > Quick write > Dictate anywhere`
 - The default dictation key, Right Ctrl
 - A terminal that pastes with Ctrl+V
 
-Tested with Claude Desktop 19.39161.4, AutoHotkey 2.0.18 and Windows Terminal Canary 1.27, with a WSL shell.
+Tested on Windows 11 26H2 with Claude Desktop 19.39161.4 and Windows Terminal Canary 1.27, with a WSL shell.
 
 ## Usage
 
-1. Download [`quick-write-terminal-paste.ahk`](quick-write-terminal-paste.ahk) and double-click it. A green "H" icon appears in the system tray.
-2. In the terminal, hold Right Ctrl, speak, and release.
-3. Don't press other keys until the text appears.
+1. Download [`quick-write-terminal-paste.ps1`](quick-write-terminal-paste.ps1) and [`quick-write-terminal-paste.cmd`](quick-write-terminal-paste.cmd) into the same folder.
+2. Double-click the `.cmd` file. It starts the script without a window, and an information icon appears in the system tray.
+3. In the terminal, hold Right Ctrl, speak, and release.
+4. Don't press other keys until the text appears.
 
-To start it with Windows, press `Win+R`, open `shell:startup`, and put a shortcut to the script in that folder.
+Windows may warn you about downloaded files, and by default it does not run downloaded PowerShell scripts: the `.cmd` file uses `-ExecutionPolicy Bypass`, for this script only. Both files are short, so you can read them before running them.
+
+To start it with Windows, press `Win+R`, open `shell:startup`, and put a shortcut to the `.cmd` file in that folder.
 
 To stop it, right-click the tray icon and choose Exit.
 
 ## How it works
 
-The script notes when Right Ctrl is pressed in a terminal, then waits for new text on the clipboard. It sends Ctrl+V only if:
+Every 50 ms the script checks whether Right Ctrl is held down in a terminal. After the release, it waits for new text on the clipboard and sends Ctrl+V only if:
 
 - the text arrives within 10 seconds
 - the same window is still active
@@ -41,13 +43,20 @@ The script notes when Right Ctrl is pressed in a terminal, then waits for new te
 
 It never presses Enter, so you can read the text before running it. It does not store or send anything. The dictated text stays on the clipboard.
 
+PowerShell does this by calling a few functions of the Windows API (`GetAsyncKeyState`, `GetForegroundWindow`, `GetClipboardSequenceNumber`, `keybd_event`) through `Add-Type`. While idle it uses about 95 MB of memory and 1% of one CPU core.
+
 ## Limitations
 
 - It covers plain dictation only, not the "Write for me" requests (Right Ctrl + Right Shift, or Right Alt).
-- It recognizes Windows Terminal and the classic console window. For other terminals, add a `GroupAdd` line with their executable name.
+- It recognizes Windows Terminal and the classic console window. For other terminals, add their window class to `$TerminalClasses`.
 - It does not work in terminals running as administrator, unless the script runs as administrator too.
-- If you changed the dictation key in Claude Desktop, replace `RCtrl` and `RControl` in the script.
+- If you changed the dictation key in Claude Desktop, change the `RightCtrl` key code in the script.
+- Security software may flag a script that checks keys and pastes text, especially on managed computers.
 - If quick write starts typing into terminals on its own, you no longer need this script.
+
+## AutoHotkey version
+
+[`quick-write-terminal-paste.ahk`](quick-write-terminal-paste.ahk) does the same thing with [AutoHotkey v2](https://www.autohotkey.com/), if you already use it. Run only one of the two, or the text is pasted twice.
 
 This is an unofficial project, not affiliated with Anthropic.
 
