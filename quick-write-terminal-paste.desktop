@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Quick write terminal paste
+Comment=Pastes Claude quick write dictation into the terminal
+Exec=sh -c 'exec python3 "$HOME/.local/bin/quick-write-terminal-paste.py"'
+X-GNOME-Autostart-enabled=true
+NoDisplay=true
